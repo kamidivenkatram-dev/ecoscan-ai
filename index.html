@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SORT. — waste classification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ECE7DA;
+    --paper-dim:#E1DBC9;
+    --ink:#1B1D18;
+    --ink-soft:#5B5C51;
+    --line:#CBC4AE;
+    --card:#F6F3E9;
+    --white:#FFFFFF;
+    --bin-recyclable:#2B62D9;
+    --bin-organic:#4C7A3F;
+    --bin-electronic:#7C4FB0;
+    --bin-hazardous:#D6472B;
+    --bin-landfill:#6E6A5E;
+    --radius:14px;
+    --disp: "Archivo Black", "Inter", sans-serif;
+    --body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+  }
+
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--body);
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      linear-gradient(var(--paper-dim) 1px, transparent 1px);
+    background-size: 100% 44px;
+    background-attachment: local;
+  }
+
+  a{color:inherit}
+
+  /* ---------- header ---------- */
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:22px clamp(18px, 5vw, 56px);
+    border-bottom:1px solid var(--line);
+    background:var(--paper);
+  }
+  .wordmark{
+    font-family:var(--disp);
+    font-size:22px;
+    letter-spacing:0.5px;
+  }
+  .wordmark span{color:var(--bin-organic)}
+  .tagline{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:0.12em;
+    display:none;
+  }
+  @media (min-width:640px){ .tagline{display:block} }
+  .status-dot{
+    display:flex;align-items:center;gap:8px;
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+  .status-dot .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--bin-organic);
+    box-shadow:0 0 0 3px rgba(76,122,63,0.18);
+  }
+
+  /* ---------- hero ---------- */
+  .hero{
+    padding:clamp(28px, 6vw, 64px) clamp(18px, 5vw, 56px) 12px;
+    max-width:1180px;
+    margin:0 auto;
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.14em;
+    color:var(--ink-soft);
+    margin:0 0 10px;
+  }
+  .hero h1{
+    font-family:var(--disp);
+    font-size:clamp(34px, 5.4vw, 58px);
+    line-height:1.02;
+    margin:0 0 16px;
+    max-width:14ch;
+  }
+  .hero p{
+    max-width:52ch;
+    color:var(--ink-soft);
+    font-size:16px;
+    line-height:1.55;
+    margin:0;
+  }
+
+  /* ---------- main grid ---------- */
+  main{
+    max-width:1180px;
+    margin:0 auto;
+    padding:24px clamp(18px, 5vw, 56px) 12px;
+    display:grid;
+    grid-template-columns:1fr;
+    gap:20px;
+  }
+  @media (min-width:900px){
+    main{grid-template-columns:1.05fr 0.95fr; align-items:start;}
+  }
+
+  .panel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .panel-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    padding:16px 20px;
+    border-bottom:1px solid var(--line);
+  }
+  .panel-head .n{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--ink-soft);
+    letter-spacing:0.08em;
+  }
+  .panel-head h2{
+    font-family:var(--body);
+    font-weight:700;
+    font-size:15px;
+    margin:0;
+    letter-spacing:0.01em;
+  }
+
+  /* ---------- intake panel ---------- */
+  .intake-body{ padding:20px; }
+
+  .dropzone{
+    position:relative;
+    border:1.5px dashed var(--line);
+    border-radius:10px;
+    background:var(--white);
+    min-height:280px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    gap:10px;
+    padding:24px;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .dropzone:hover, .dropzone.drag{
+    border-color:var(--bin-recyclable);
+    background:#FBFAF5;
+  }
+  .dropzone:focus-visible{
+    outline:2px solid var(--bin-recyclable);
+    outline-offset:3px;
+  }
+  .dropzone svg{ color:var(--ink-soft); }
+  .dropzone .dz-title{ font-weight:600; font-size:15px; }
+  .dropzone .dz-sub{ font-family:var(--mono); font-size:12px; color:var(--ink-soft); }
+
+  .dropzone.has-image{ padding:0; border-style:solid; }
+  .dropzone.has-image img,
+  .dropzone.has-image video{
+    width:100%; height:100%; min-height:280px; max-height:420px;
+    object-fit:cover; display:block; border-radius:9px;
+  }
+
+  #video-el{ display:none; width:100%; min-height:280px; max-height:420px; object-fit:cover; border-radius:9px; }
+
+  .controls{
+    display:flex;
+    gap:10px;
+    margin-top:14px;
+    flex-wrap:wrap;
+  }
+  button{
+    font-family:var(--body);
+    font-weight:600;
+    font-size:13.5px;
+    border-radius:9px;
+    border:1px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper);
+    padding:11px 16px;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    transition:transform .1s ease, opacity .15s ease;
+  }
+  button:active{ transform:scale(0.97); }
+  button.ghost{
+    background:transparent;
+    color:var(--ink);
+  }
+  button:disabled{ opacity:0.45; cursor:not-allowed; transform:none; }
+  button:focus-visible{ outline:2px solid var(--bin-recyclable); outline-offset:2px; }
+  input[type=file]{ display:none; }
+
+  .hint-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:12px;
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:var(--ink-soft);
+  }
+
+  /* ---------- verdict panel ---------- */
+  .verdict-body{ padding:20px; min-height:340px; display:flex; flex-direction:column; }
+
+  .empty-state{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    gap:8px;
+    color:var(--ink-soft);
+    padding:24px 12px;
+  }
+  .empty-state svg{ opacity:0.5; margin-bottom:6px; }
+  .empty-state .e-title{ font-weight:600; color:var(--ink); font-size:14.5px; }
+  .empty-state .e-sub{ font-family:var(--mono); font-size:12px; max-width:32ch; }
+
+  .scanning{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+  }
+  .scan-bar{
+    width:70%; height:3px; background:var(--line); border-radius:3px; overflow:hidden; position:relative;
+  }
+  .scan-bar::after{
+    content:"";
+    position:absolute; top:0; left:-40%; width:40%; height:100%;
+    background:var(--bin-recyclable);
+    animation:scan 1.1s ease-in-out infinite;
+  }
+  @keyframes scan{
+    0%{ left:-40%; }
+    100%{ left:100%; }
+  }
+  .scanning .s-label{ font-family:var(--mono); font-size:12px; color:var(--ink-soft); letter-spacing:0.06em; text-transform:uppercase; }
+
+  /* the gate / signature element */
+  .gate-wrap{
+    perspective:900px;
+    width:88px; height:88px;
+    margin-bottom:16px;
+  }
+  .gate{
+    width:100%; height:100%;
+    border-radius:12px;
+    border:2px solid var(--ink);
+    background:var(--white);
+    display:flex; align-items:center; justify-content:center;
+    transform-style:preserve-3d;
+    transform-origin:left center;
+    transition:transform .55s cubic-bezier(.2,.9,.25,1), background .3s ease, border-color .3s ease;
+  }
+  .gate.open{
+    transform:rotateY(-100deg);
+  }
+  .gate svg{ width:38px; height:38px; }
+
+  .result{
+    display:flex; flex-direction:column; align-items:center; text-align:center; gap:4px;
+  }
+  .result .bin-name{
+    font-family:var(--disp);
+    font-size:clamp(26px,4vw,34px);
+    line-height:1;
+  }
+  .result .bin-hint{
+    font-size:13.5px; color:var(--ink-soft); max-width:34ch; margin-top:4px;
+  }
+  .result .confidence{
+    font-family:var(--mono); font-size:12px; color:var(--ink-soft);
+    margin-top:10px; letter-spacing:0.04em;
+  }
+  .result .confidence b{ color:var(--ink); }
+
+  .ranked{
+    width:100%; margin-top:22px; display:flex; flex-direction:column; gap:9px;
+  }
+  .ranked-row{
+    display:grid;
+    grid-template-columns:96px 1fr 44px;
+    align-items:center;
+    gap:10px;
+    font-family:var(--mono);
+    font-size:11.5px;
+  }
+  .ranked-row .rlabel{ color:var(--ink-soft); text-transform:capitalize; }
+  .ranked-row .rtrack{
+    height:6px; background:var(--paper-dim); border-radius:4px; overflow:hidden;
+  }
+  .ranked-row .rfill{ height:100%; border-radius:4px; transition:width .5s ease; }
+  .ranked-row .rval{ text-align:right; color:var(--ink-soft); }
+
+  .error-box{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:10px; padding:20px;
+  }
+  .error-box .e-title{ font-weight:700; color:var(--bin-hazardous); font-size:14.5px; }
+  .error-box .e-detail{
+    font-family:var(--mono); font-size:11.5px; color:var(--ink-soft); max-width:38ch; background:var(--white);
+    border:1px solid var(--line); border-radius:8px; padding:10px 12px; white-space:pre-wrap; word-break:break-word;
+  }
+
+  .debug-toggle{
+    margin-top:14px; text-align:center;
+  }
+  .debug-toggle button{ background:transparent; border:1px dashed var(--line); color:var(--ink-soft); font-weight:500; font-size:11.5px; padding:7px 12px; }
+  pre.raw{
+    font-family:var(--mono); font-size:10.5px; background:var(--white); border:1px solid var(--line);
+    border-radius:8px; padding:12px; max-height:220px; overflow:auto; margin-top:10px; text-align:left;
+  }
+
+  /* ---------- bin key ---------- */
+  .bin-key{
+    max-width:1180px; margin:36px auto 0; padding:0 clamp(18px,5vw,56px) 8px;
+  }
+  .bin-key h3{
+    font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:0.12em; color:var(--ink-soft);
+    margin:0 0 14px;
+  }
+  .bin-grid{
+    display:grid; grid-template-columns:repeat(2,1fr); gap:10px;
+  }
+  @media (min-width:720px){ .bin-grid{ grid-template-columns:repeat(5,1fr); } }
+  .bin-chip{
+    border:1px solid var(--line); border-radius:12px; padding:16px 14px; background:var(--card);
+    display:flex; flex-direction:column; gap:10px; min-height:132px;
+  }
+  .bin-chip .swatch{
+    width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center;
+  }
+  .bin-chip .swatch svg{ width:17px; height:17px; color:var(--white); }
+  .bin-chip .bname{ font-weight:700; font-size:13.5px; }
+  .bin-chip .bdesc{ font-size:12px; color:var(--ink-soft); line-height:1.4; }
+
+  footer{
+    max-width:1180px; margin:44px auto 0; padding:20px clamp(18px,5vw,56px) 40px;
+    border-top:1px solid var(--line);
+    display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between;
+    font-family:var(--mono); font-size:11px; color:var(--ink-soft);
+  }
+
+  .sr-only{
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
+    clip:rect(0,0,0,0); white-space:nowrap; border:0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wordmark">SORT<span>.</span></div>
+  <div class="tagline">waste classification, on the spot</div>
+  <div class="status-dot"><span class="dot"></span> model live</div>
+</header>
+
+<section class="hero">
+  <p class="eyebrow">Point a camera at it</p>
+  <h1>Which bin does this actually go in?</h1>
+  <p>Upload a photo or use your camera. A ResNet-18 classifier sorts it into recyclable, organic, electronic, hazardous, or landfill — the same five streams a sorting facility uses.</p>
+</section>
+
+<main>
+  <!-- INTAKE -->
+  <section class="panel" aria-labelledby="intake-h">
+    <div class="panel-head">
+      <h2 id="intake-h">Intake</h2>
+      <span class="n">01</span>
+    </div>
+    <div class="intake-body">
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload a photo, or press to browse files">
+        <video id="video-el" autoplay playsinline muted></video>
+        <img id="preview-img" alt="" style="display:none" />
+        <div id="dz-empty">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 16V4M12 4l-4 4M12 4l4 4"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+          <div class="dz-title">Drop a photo, or click to browse</div>
+          <div class="dz-sub">JPG / PNG — processed in your browser</div>
+        </div>
+      </div>
+      <input type="file" id="file-input" accept="image/*" />
+      <canvas id="canvas" style="display:none"></canvas>
+
+      <div class="controls">
+        <button id="btn-camera" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Use camera
+        </button>
+        <button id="btn-shoot" type="button" style="display:none">Capture</button>
+        <button id="btn-classify" type="button" disabled>Classify</button>
+        <button id="btn-reset" type="button" class="ghost">Clear</button>
+      </div>
+      <div class="hint-row" id="hint-row">
+        <span>Nothing loaded yet — image stays local until you hit Classify.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- VERDICT -->
+  <section class="panel" aria-labelledby="verdict-h">
+    <div class="panel-head">
+      <h2 id="verdict-h">Verdict</h2>
+      <span class="n">02</span>
+    </div>
+    <div class="verdict-body" id="verdict-body">
+      <div class="empty-state" id="state-empty">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M9 12h6M9 16h6"/></svg>
+        <div class="e-title">Waiting on an image</div>
+        <div class="e-sub">Load a photo on the left, then hit Classify to see which bin it's sorted into.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="bin-key">
+  <h3>The five streams</h3>
+  <div class="bin-grid" id="bin-grid"></div>
+</section>
+
+<footer>
+  <span>Model: waste-classification · resnet18 · Roboflow serverless</span>
+  <span>Images are sent to Roboflow for inference only — nothing is stored by this page.</span>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- config ----------------
+     Requests go to our own Netlify function (/netlify/functions/classify.js),
+     which calls Roboflow server-side. Roboflow's workflow endpoint doesn't
+     send CORS headers, so calling it directly from the browser fails —
+     this proxy avoids that entirely, and keeps the API key off the client. */
+  const CLASSIFY_URL = "/.netlify/functions/classify";
+
+  const BINS = {
+    "recyclable":     { label: "Recyclable",  color: "var(--bin-recyclable)",  hex:"#2B62D9", hint: "Clean plastics, metal, glass, paper & card.", icon: iconRecycle },
+    "organic":        { label: "Organic",     color: "var(--bin-organic)",     hex:"#4C7A3F", hint: "Food scraps, garden waste, anything compostable.", icon: iconLeaf },
+    "electronic":     { label: "Electronic",  color: "var(--bin-electronic)",  hex:"#7C4FB0", hint: "Batteries, cables, small devices, e-waste.", icon: iconChip },
+    "hazardous":      { label: "Hazardous",   color: "var(--bin-hazardous)",   hex:"#D6472B", hint: "Chemicals, paint, sharps — needs special handling.", icon: iconHazard },
+    "non-recyclable": { label: "Landfill",    color: "var(--bin-landfill)",    hex:"#6E6A5E", hint: "Everything that can't be sorted, cleaned, or reused.", icon: iconTrash },
+  };
+
+  /* ---------------- icons ---------------- */
+  function svg(inner){ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`; }
+  function iconRecycle(){ return svg('<path d="M7 19H4.8a2 2 0 01-1.7-3l2.4-4"/><path d="M10.6 5.5L13 4l1.2 2.1"/><path d="M17.6 10l2.4 4.2a2 2 0 01-1.7 3H16"/><path d="M9 19h6"/><path d="M13.2 15.8L16 19l-2.8 3.2"/><path d="M4.4 13.5L2 10.3l3.4-1.1"/>'); }
+  function iconLeaf(){ return svg('<path d="M11 20A7 7 0 019 6c1 3 3 5 6 6-1-4-1-7 2-9 3 5 3 12-1 15-2 2-4 2-5 2z"/>'); }
+  function iconChip(){ return svg('<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>'); }
+  function iconHazard(){ return svg('<path d="M12 2l10 18H2z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/>'); }
+  function iconTrash(){ return svg('<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/>'); }
+
+  /* ---------------- bin key render ---------------- */
+  const binGrid = document.getElementById("bin-grid");
+  Object.entries(BINS).forEach(([key, b]) => {
+    const el = document.createElement("div");
+    el.className = "bin-chip";
+    el.innerHTML = `
+      <div class="swatch" style="background:${b.color}">${b.icon()}</div>
+      <div class="bname">${b.label}</div>
+      <div class="bdesc">${b.hint}</div>`;
+    binGrid.appendChild(el);
+  });
+
+  /* ---------------- elements ---------------- */
+  const dropzone = document.getElementById("dropzone");
+  const dzEmpty = document.getElementById("dz-empty");
+  const fileInput = document.getElementById("file-input");
+  const previewImg = document.getElementById("preview-img");
+  const videoEl = document.getElementById("video-el");
+  const canvas = document.getElementById("canvas");
+  const btnCamera = document.getElementById("btn-camera");
+  const btnShoot = document.getElementById("btn-shoot");
+  const btnClassify = document.getElementById("btn-classify");
+  const btnReset = document.getElementById("btn-reset");
+  const hintRow = document.getElementById("hint-row");
+  const verdictBody = document.getElementById("verdict-body");
+
+  let currentBase64 = null; // no data: prefix
+  let stream = null;
+
+  /* ---------------- image intake ---------------- */
+  function setHint(text){ hintRow.innerHTML = `<span>${text}</span>`; }
+
+  function showPreview(dataUrl){
+    stopCamera();
+    previewImg.src = dataUrl;
+    previewImg.style.display = "block";
+    videoEl.style.display = "none";
+    dzEmpty.style.display = "none";
+    dropzone.classList.add("has-image");
+    currentBase64 = dataUrl.split(",")[1];
+    btnClassify.disabled = false;
+    setHint("Image ready — hit Classify to sort it.");
+  }
+
+  function resetIntake(){
+    stopCamera();
+    currentBase64 = null;
+    previewImg.style.display = "none";
+    previewImg.src = "";
+    videoEl.style.display = "none";
+    dzEmpty.style.display = "flex";
+    dropzone.classList.remove("has-image");
+    btnClassify.disabled = true;
+    btnShoot.style.display = "none";
+    fileInput.value = "";
+    setHint("Nothing loaded yet — image stays local until you hit Classify.");
+    renderEmptyVerdict();
+  }
+
+  fileInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => showPreview(reader.result);
+    reader.readAsDataURL(file);
+  });
+
+  dropzone.addEventListener("click", () => { if (!stream) fileInput.click(); });
+  dropzone.addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && !stream){ e.preventDefault(); fileInput.click(); }
+  });
+
+  ["dragenter","dragover"].forEach(evt => dropzone.addEventListener(evt, (e) => {
+    e.preventDefault(); dropzone.classList.add("drag");
+  }));
+  ["dragleave","drop"].forEach(evt => dropzone.addEventListener(evt, (e) => {
+    e.preventDefault(); dropzone.classList.remove("drag");
+  }));
+  dropzone.addEventListener("drop", (e) => {
+    const file = e.dataTransfer.files[0];
+    if (!file || !file.type.startsWith("image/")) return;
+    const reader = new FileReader();
+    reader.onload = () => showPreview(reader.result);
+    reader.readAsDataURL(file);
+  });
+
+  /* ---------------- camera ---------------- */
+  async function startCamera(){
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio:false });
+      videoEl.srcObject = stream;
+      videoEl.style.display = "block";
+      previewImg.style.display = "none";
+      dzEmpty.style.display = "none";
+      dropzone.classList.add("has-image");
+      btnShoot.style.display = "inline-flex";
+      btnClassify.disabled = true;
+      setHint("Camera live — frame the item and hit Capture.");
+    }catch(err){
+      setHint("Camera access was blocked or unavailable — try uploading a photo instead.");
+    }
+  }
+
+  function stopCamera(){
+    if (stream){
+      stream.getTracks().forEach(t => t.stop());
+      stream = null;
+    }
+    btnShoot.style.display = "none";
+  }
+
+  btnCamera.addEventListener("click", startCamera);
+
+  btnShoot.addEventListener("click", () => {
+    const w = videoEl.videoWidth, h = videoEl.videoHeight;
+    if (!w || !h) return;
+    canvas.width = w; canvas.height = h;
+    canvas.getContext("2d").drawImage(videoEl, 0, 0, w, h);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+    showPreview(dataUrl);
+  });
+
+  btnReset.addEventListener("click", resetIntake);
+
+  /* ---------------- classify ---------------- */
+  btnClassify.addEventListener("click", classify);
+
+  async function classify(){
+    if (!currentBase64) return;
+    btnClassify.disabled = true;
+    renderScanning();
+
+    try{
+      const res = await fetchWithRetry(CLASSIFY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: currentBase64 })
+      }, 2, 900);
+
+      if (!res.ok){
+        const text = await res.text();
+        throw new Error(`${res.status} ${res.statusText}\n${text.slice(0,600)}`);
+      }
+      const json = await res.json();
+      const parsed = parsePrediction(json);
+      renderResult(parsed, json);
+    }catch(err){
+      renderError(err);
+    }finally{
+      btnClassify.disabled = false;
+    }
+  }
+
+  async function fetchWithRetry(url, options, retries, backoffMs){
+    let lastErr;
+    for (let attempt = 0; attempt <= retries; attempt++){
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      try{
+        const res = await fetch(url, { ...options, signal: controller.signal });
+        clearTimeout(timeout);
+        if (res.status >= 500 && attempt < retries){
+          await sleep(backoffMs * Math.pow(2, attempt));
+          continue;
+        }
+        return res;
+      }catch(err){
+        clearTimeout(timeout);
+        lastErr = err;
+        if (attempt < retries){ await sleep(backoffMs * Math.pow(2, attempt)); continue; }
+      }
+    }
+    throw lastErr || new Error("Request failed");
+  }
+  function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+  /* ---------------- defensive response parsing ----------------
+     Roboflow's exact key names can vary slightly by block version, so this
+     reads several plausible shapes instead of assuming one. Use the
+     "Show raw response" toggle after a live run to confirm the real shape
+     for this workflow, then this can be trimmed down. */
+  function parsePrediction(raw){
+    let entry = Array.isArray(raw) ? raw[0] : raw;
+    let pred = entry && (entry.predictions !== undefined ? entry.predictions : entry);
+
+    let ranked = [];
+    const list = Array.isArray(pred) ? pred
+      : Array.isArray(pred?.predictions) ? pred.predictions
+      : Array.isArray(pred?.predicted_classes) ? pred.predicted_classes
+      : null;
+
+    if (list){
+      ranked = list.map(p => {
+        if (typeof p === "string") return { class: p, confidence: null };
+        return {
+          class: p.class ?? p.class_name ?? p.label ?? p.name,
+          confidence: p.confidence ?? p.score ?? null
+        };
+      }).filter(r => r.class);
+    } else if (pred && typeof pred === "object" && pred.class_confidence){
+      ranked = Object.entries(pred.class_confidence).map(([k,v]) => ({ class: k, confidence: v }));
+    }
+
+    let top = pred?.top ?? pred?.class ?? pred?.predicted_class ?? pred?.top_class
+      ?? (ranked.length ? ranked.slice().sort((a,b)=>(b.confidence??0)-(a.confidence??0))[0].class : null);
+
+    let topConfidence = pred?.confidence ?? pred?.top_confidence
+      ?? (ranked.find(r => r.class === top)?.confidence)
+      ?? null;
+
+    ranked.sort((a,b) => (b.confidence ?? 0) - (a.confidence ?? 0));
+
+    return { top, topConfidence, ranked, ok: !!top };
+  }
+
+  /* ---------------- verdict rendering ---------------- */
+  function renderEmptyVerdict(){
+    verdictBody.innerHTML = `
+      <div class="empty-state">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M9 12h6M9 16h6"/></svg>
+        <div class="e-title">Waiting on an image</div>
+        <div class="e-sub">Load a photo on the left, then hit Classify to see which bin it's sorted into.</div>
+      </div>`;
+  }
+
+  function renderScanning(){
+    verdictBody.innerHTML = `
+      <div class="scanning">
+        <div class="gate-wrap"><div class="gate"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9" stroke-dasharray="4 3"/></svg></div></div>
+        <div class="scan-bar"></div>
+        <div class="s-label">Scanning item…</div>
+      </div>`;
+  }
+
+  function renderResult(parsed, raw){
+    if (!parsed.ok){
+      renderError(new Error("The model responded, but this page couldn't find a class in it. Check the raw response below and adjust parsePrediction() if the shape differs."), raw);
+      return;
+    }
+    const bin = BINS[parsed.top] || { label: parsed.top, color: "var(--ink)", hint: "Unrecognized category — check the model's class list.", icon: iconTrash };
+    const pct = parsed.topConfidence != null ? Math.round(parsed.topConfidence * 100) : null;
+
+    const rankedRows = (parsed.ranked.length ? parsed.ranked : Object.keys(BINS).map(k => ({class:k, confidence:null})))
+      .map(r => {
+        const b = BINS[r.class] || { label: r.class, hex: "#999" };
+        const width = r.confidence != null ? Math.round(r.confidence*100) : 0;
+        const val = r.confidence != null ? Math.round(r.confidence*100)+"%" : "—";
+        return `<div class="ranked-row">
+          <div class="rlabel">${b.label || r.class}</div>
+          <div class="rtrack"><div class="rfill" style="width:${width}%; background:${b.hex || '#999'}"></div></div>
+          <div class="rval">${val}</div>
+        </div>`;
+      }).join("");
+
+    verdictBody.innerHTML = `
+      <div class="result">
+        <div class="gate-wrap"><div class="gate" style="border-color:${bin.hex || '#1B1D18'}"><div style="color:${bin.hex || '#1B1D18'}">${bin.icon ? bin.icon() : ""}</div></div></div>
+        <div class="bin-name" style="color:${bin.hex || 'var(--ink)'}">${bin.label}</div>
+        <div class="bin-hint">${bin.hint}</div>
+        ${pct != null ? `<div class="confidence">confidence <b>${pct}%</b></div>` : ""}
+        <div class="ranked">${rankedRows}</div>
+        <div class="debug-toggle"><button type="button" id="btn-raw">Show raw response</button></div>
+        <pre class="raw" id="raw-pre" style="display:none">${escapeHtml(JSON.stringify(raw, null, 2))}</pre>
+      </div>`;
+
+    requestAnimationFrame(() => {
+      const gate = verdictBody.querySelector(".gate");
+      requestAnimationFrame(() => gate.classList.add("open"));
+    });
+
+    document.getElementById("btn-raw").addEventListener("click", (e) => {
+      const pre = document.getElementById("raw-pre");
+      const open = pre.style.display !== "none";
+      pre.style.display = open ? "none" : "block";
+      e.target.textContent = open ? "Show raw response" : "Hide raw response";
+    });
+  }
+
+  function renderError(err, raw){
+    verdictBody.innerHTML = `
+      <div class="error-box">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--bin-hazardous)"><path d="M12 2l10 18H2z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>
+        <div class="e-title">Classification failed</div>
+        <div class="e-detail">${escapeHtml(err.message || String(err))}</div>
+        ${raw ? `<div class="debug-toggle"><button type="button" id="btn-raw">Show raw response</button></div><pre class="raw" id="raw-pre" style="display:none">${escapeHtml(JSON.stringify(raw,null,2))}</pre>` : ""}
+      </div>`;
+    if (raw){
+      document.getElementById("btn-raw").addEventListener("click", (e) => {
+        const pre = document.getElementById("raw-pre");
+        const open = pre.style.display !== "none";
+        pre.style.display = open ? "none" : "block";
+        e.target.textContent = open ? "Show raw response" : "Hide raw response";
+      });
+    }
+  }
+
+  function escapeHtml(s){
+    return s.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+
+  window.addEventListener("beforeunload", stopCamera);
+})();
+</script>
+</body>
+</html>
