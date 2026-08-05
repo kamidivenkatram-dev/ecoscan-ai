@@ -657,13 +657,15 @@
   }
   function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
 
-  /* ---------------- defensive response parsing ----------------
-     Roboflow's exact key names can vary slightly by block version, so this
-     reads several plausible shapes instead of assuming one. Use the
-     "Show raw response" toggle after a live run to confirm the real shape
-     for this workflow, then this can be trimmed down. */
+  /* ---------------- response parsing ----------------
+     Confirmed live shape: { outputs: [ { predictions: { predictions: [...],
+     top, confidence, ... } } ] }. Kept a couple of fallback shapes here too
+     in case a future workflow edit changes the output wrapping. */
   function parsePrediction(raw){
-    let entry = Array.isArray(raw) ? raw[0] : raw;
+    const entries = Array.isArray(raw) ? raw
+      : Array.isArray(raw?.outputs) ? raw.outputs
+      : [raw];
+    let entry = entries[0];
     let pred = entry && (entry.predictions !== undefined ? entry.predictions : entry);
 
     let ranked = [];
