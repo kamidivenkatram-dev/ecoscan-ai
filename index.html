@@ -271,16 +271,21 @@
 
   /* the gate / signature element */
   .gate-wrap{
+    position:relative;
     perspective:900px;
     width:88px; height:88px;
     margin-bottom:16px;
   }
+  .gate-icon{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .gate-icon svg{ width:38px; height:38px; }
   .gate{
-    width:100%; height:100%;
+    position:absolute; inset:0;
     border-radius:12px;
     border:2px solid var(--ink);
     background:var(--white);
-    display:flex; align-items:center; justify-content:center;
     transform-style:preserve-3d;
     transform-origin:left center;
     transition:transform .55s cubic-bezier(.2,.9,.25,1), background .3s ease, border-color .3s ease;
@@ -288,7 +293,6 @@
   .gate.open{
     transform:rotateY(-100deg);
   }
-  .gate svg{ width:38px; height:38px; }
 
   .result{
     display:flex; flex-direction:column; align-items:center; text-align:center; gap:4px;
@@ -711,7 +715,7 @@
   function renderScanning(){
     verdictBody.innerHTML = `
       <div class="scanning">
-        <div class="gate-wrap"><div class="gate"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9" stroke-dasharray="4 3"/></svg></div></div>
+        <div class="gate-wrap"><div class="gate"></div></div>
         <div class="scan-bar"></div>
         <div class="s-label">Scanning item…</div>
       </div>`;
@@ -739,7 +743,10 @@
 
     verdictBody.innerHTML = `
       <div class="result">
-        <div class="gate-wrap"><div class="gate" style="border-color:${bin.hex || '#1B1D18'}"><div style="color:${bin.hex || '#1B1D18'}">${bin.icon ? bin.icon() : ""}</div></div></div>
+        <div class="gate-wrap">
+          <div class="gate-icon" style="color:${bin.hex || '#1B1D18'}">${bin.icon ? bin.icon() : ""}</div>
+          <div class="gate" style="border-color:${bin.hex || '#1B1D18'}"></div>
+        </div>
         <div class="bin-name" style="color:${bin.hex || 'var(--ink)'}">${bin.label}</div>
         <div class="bin-hint">${bin.hint}</div>
         ${pct != null ? `<div class="confidence">confidence <b>${pct}%</b></div>` : ""}
